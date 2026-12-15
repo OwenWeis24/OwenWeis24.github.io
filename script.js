@@ -68,7 +68,7 @@
   }
   handle.addEventListener('pointerup', stop);
   handle.addEventListener('pointercancel', stop);
-  handle.addEventListener('dblclick', function () { setCollapsed(false); setWidth(240); });
+  handle.addEventListener('dblclick', function () { setCollapsed(false); setWidth(MIN); });
   handle.addEventListener('keydown', function (event) {
     var step = event.key === 'ArrowLeft' ? -16 : event.key === 'ArrowRight' ? 16 : 0;
     if (!step) return;
