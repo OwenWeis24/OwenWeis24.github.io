@@ -1,0 +1,166 @@
+/* Colors after glory2's White and Black themes (src/theme.rs). */
+:root, :root[data-theme="white"] {
+  --shell: #e6e6df; --document: #f4f4ef; --hover: #dcdcd4;
+  --text: #1f1d1a; --doc-text: #171512; --muted: #6b6a64;
+  --border: #b9b9b0; --line: #d2d2ca; --code: #e8e8e1;
+  --accent: #3a3934; --link: #1f4f9e; --selection: #cfcfc6;
+  --major: #0b0a08; --minor: #2a2925; --bullet: #55544e;
+  color-scheme: light;
+}
+:root[data-theme="black"] {
+  --shell: #121110; --document: #161513; --hover: #26241f;
+  --text: #e4e4dc; --doc-text: #ecece5; --muted: #8f8e86;
+  --border: #3a3934; --line: #2d2c28; --code: #0e0d0c;
+  --accent: #d6d6cd; --link: #8fb4f0; --selection: rgba(236, 236, 229, .22);
+  --major: #f8f8f4; --minor: #dcdcd4; --bullet: #a8a8a0;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; border-radius: 0; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex;
+  background: var(--document);
+  color: var(--text);
+  font: 300 18px/1.6 "Ubuntu", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+::selection { background: var(--selection); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Sidebar */
+.sidebar {
+  position: relative;
+  flex: 0 0 var(--sidebar-w, 240px);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--shell);
+  border-right: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 25px;
+  user-select: none;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 5px; /* name starts 39px in, like the page names (13 + 16 + 10) */
+  height: 34px;
+  padding: 0 8px;
+  flex: none;
+}
+/* The logo turns into the collapse toggle on hover (or keyboard focus). */
+.logo {
+  flex: none;
+  display: flex;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.logo:hover { background: var(--hover); }
+.logo img { width: 20px; height: 20px; image-rendering: pixelated; }
+.logo .toggle { display: none; }
+.logo:hover img, .logo:focus-visible img { display: none; }
+.logo:hover .toggle, .logo:focus-visible .toggle { display: block; }
+.collapsed .chevron { transform: scaleX(-1); transform-origin: 12.25px 10px; }
+
+/* Drag the sidebar's edge to resize it; drag it narrow enough to collapse it. */
+.resize {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  width: 8px;
+  height: 100%;
+  z-index: 2;
+  cursor: col-resize;
+}
+.resize:hover, .resize:focus-visible, .resizing .resize {
+  outline: 0;
+  background: linear-gradient(var(--border), var(--border)) center / 2px 100% no-repeat;
+}
+.resizing, .resizing * { cursor: col-resize !important; user-select: none; }
+@media (min-width: 701px) {
+  /* Minimized: a narrow strip holding only the logo, top left. */
+  .collapsed .sidebar { flex-basis: 42px; }
+  .collapsed .name { display: none; }
+  /* Minimized rows show only their icon; the name stays for screen readers. */
+  .collapsed .sidebar .label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+}
+.name { font-weight: 500; color: var(--major); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav { list-style: none; margin: 0; padding: 4px 0; flex: 1; overflow-y: auto; }
+.nav a, .theme {
+  display: block;
+  height: 25px;
+  padding: 0 12px 0 22px;
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+/* Icon and name on one row. The icon sits 13px in, centred under the logo,
+   so it stays put when the sidebar minimizes or expands. */
+.nav a, .theme {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 30px;
+  padding: 0 12px 0 13px;
+}
+.sidebar .icon { flex: none; }
+.sidebar .label { overflow: hidden; text-overflow: ellipsis; }
+.nav a:hover, .theme:hover, .nav a[aria-current="page"] { background: var(--hover); }
+.theme {
+  flex: none;
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  font: inherit;
+  height: 34px;
+}
+
+/* Page */
+.page { flex: 1; height: 100%; overflow-y: auto; color: var(--doc-text); }
+/* Side margins grow with the window; 48px at least, which also clears the logo when collapsed. */
+.doc { padding: 16px clamp(48px, 7vw, 112px) 64px; }
+h1, h2 { color: var(--major); }
+h3, h4, h5, h6 { color: var(--minor); }
+h1, h2, h3 { font-weight: 500; line-height: 1.25; margin: .3em 0 .3em; }
+h1 { font-size: 2em; margin-top: 0; }
+h2 { font-size: 1.4em; }
+h3 { font-size: 1.15em; }
+strong, b { color: var(--major); font-weight: 500; }
+p, ul { margin: 0 0 .3em; font-size: .85em}
+ul { padding-left: 1.4em; }
+li::marker { color: var(--bullet); }
+a { color: var(--link); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+code, pre { font: .85em/1.5 "Hack", ui-monospace, "Cascadia Mono", monospace; background: var(--code); }
+code { padding: .1em .35em; }
+pre { padding: 12px 16px; overflow-x: auto; }
+.muted, .date, .group { color: var(--muted); }
+.date { display: block; font-size: .85em; margin: -.2em 0 .3em; }
+.group { display: block; font-size: .85em; margin: -.2em 0 .3em; }
+.doc section + section {
+    margin-top: 2em;
+}
+
+
+/* Phone: the sidebar becomes a strip; the logo folds the page list. */
+@media (max-width: 700px) {
+  body { display: block; height: auto; }
+  .sidebar { height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  .resize { display: none; }
+  .js .sidebar:not(.open) .nav, .js .sidebar:not(.open) .theme { display: none; }
+  .page { height: auto; overflow: visible; }
+  .doc { padding: 16px 16px 64px; }
+}
+
